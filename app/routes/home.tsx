@@ -208,13 +208,19 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         throw new Error('No response body');
       }
 
+      let buffer = '';
+
       // Stream the response
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
 
         const chunk = decoder.decode(value);
-        const lines = chunk.split('\n');
+        buffer += chunk;
+        
+        // Process complete lines
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || ''; // Keep incomplete line in buffer
 
         for (const line of lines) {
           if (line.startsWith('data: ')) {
@@ -244,10 +250,55 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               }
             } catch (e) {
               console.error('Error parsing SSE data:', e);
+              console.error('Raw data that failed to parse:', data);
             }
           }
         }
       }
+      
+      // Process any remaining data in buffer when stream ends
+      if (buffer.trim()) {
+        const lines = buffer.split('\n');
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            const data = line.slice(6);
+            if (data === '[DONE]') {
+              // Update conversation timestamp when streaming is complete
+              setConversations(prev => prev.map(conv => 
+                conv.id === conversationId
+                  ? { ...conv, updatedAt: new Date().toISOString() }
+                  : conv
+              ));
+              return;
+            }
+            
+            try {
+              const parsed = JSON.parse(data);
+              if (parsed.response) {
+                setMessagesData(prev => ({
+                  ...prev,
+                  [conversationId]: prev[conversationId]?.map(msg => 
+                    msg.id === assistantMessageId
+                      ? { ...msg, content: LOADING_MESSAGES.includes(msg.content) ? parsed.response : msg.content + parsed.response }
+                      : msg
+                  ) || []
+                }));
+                setLoadingMessageId(null);
+              }
+            } catch (e) {
+              console.error('Error parsing SSE data:', e);
+              console.error('Raw data that failed to parse:', data);
+            }
+          }
+        }
+      }
+      
+      // Always update conversation timestamp and clear loading when stream ends
+      setConversations(prev => prev.map(conv => 
+        conv.id === conversationId
+          ? { ...conv, updatedAt: new Date().toISOString() }
+          : conv
+      ));
     } catch (error) {
       console.error('Error sending message:', error);
       
@@ -260,7 +311,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             : msg
         ) || []
       }));
-      
+    } finally {
+      // Always clear loading state regardless of success or failure
       setLoadingMessageId(null);
     }
   };
