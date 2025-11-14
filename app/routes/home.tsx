@@ -45,6 +45,20 @@ const saveToStorage = <T,>(key: string, data: T): void => {
   }
 };
 
+// Fun loading messages
+const LOADING_MESSAGES = [
+  "Thinking... 🤔",
+  "Cooking up a response... 🍳",
+  "Searching my brain... 🧠",
+  "Connecting the dots... 🔗",
+  "Generating wisdom... ✨",
+  "Consulting the AI gods... 🙏",
+  "Brewing some thoughts... ☕",
+  "Crunching the numbers... 📊",
+  "Warming up my circuits... 🤖",
+  "Finding the right words... 📝"
+];
+
 const generateId = (): string => {
   return Date.now().toString(36) + Math.random().toString(36).substr(2);
 };
@@ -79,6 +93,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [inputMessage, setInputMessage] = useState('');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [loadingMessageId, setLoadingMessageId] = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Load from localStorage after mount
@@ -156,10 +171,11 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
     // Create assistant message placeholder for streaming
     const assistantMessageId = generateId();
+    const randomLoadingMessage = LOADING_MESSAGES[Math.floor(Math.random() * LOADING_MESSAGES.length)];
     const assistantMessage: Message = {
       id: assistantMessageId,
       role: 'assistant',
-      content: '',
+      content: randomLoadingMessage,
       timestamp: formatTimestamp()
     };
 
@@ -167,6 +183,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       ...prev,
       [conversationId]: [...(prev[conversationId] || []), assistantMessage]
     }));
+
+    setLoadingMessageId(assistantMessageId);
 
     try {
       // Send message to AI action
@@ -217,10 +235,11 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                   ...prev,
                   [conversationId]: prev[conversationId]?.map(msg => 
                     msg.id === assistantMessageId
-                      ? { ...msg, content: msg.content + parsed.response }
+                      ? { ...msg, content: LOADING_MESSAGES.includes(msg.content) ? parsed.response : msg.content + parsed.response }
                       : msg
                   ) || []
                 }));
+                setLoadingMessageId(null);
               }
             } catch (e) {
               console.error('Error parsing SSE data:', e);
@@ -240,6 +259,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             : msg
         ) || []
       }));
+      
+      setLoadingMessageId(null);
     }
   };
 
