@@ -74,16 +74,18 @@ export function loader({ context }: Route.LoaderArgs) {
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const [conversations, setConversations] = useState<Conversation[]>(() => 
-    loadFromStorage(STORAGE_KEYS.CONVERSATIONS, [])
-  );
-  const [messagesData, setMessagesData] = useState<MessagesData>(() => 
-    loadFromStorage(STORAGE_KEYS.MESSAGES, {})
-  );
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [messagesData, setMessagesData] = useState<MessagesData>({});
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [inputMessage, setInputMessage] = useState('');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // Load from localStorage after mount
+  useEffect(() => {
+    setConversations(loadFromStorage(STORAGE_KEYS.CONVERSATIONS, []));
+    setMessagesData(loadFromStorage(STORAGE_KEYS.MESSAGES, {}));
+  }, []);
 
   const currentMessages = activeConversationId ? messagesData[activeConversationId] || [] : [];
 
@@ -297,30 +299,43 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               No conversations yet
             </div>
           ) : (
-            conversations.map((conv) => (
-              <button
-                key={conv.id}
-                onClick={() => {
+            conversations.map((conv) => {
+              const handleKeyPress = (e: React.KeyboardEvent) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
                   setActiveConversationId(conv.id);
                   setIsSidebarOpen(false);
-                }}
-                className={`w-full flex items-center gap-2 px-3 py-2 text-sm rounded-lg transition-colors truncate group ${
-                  activeConversationId === conv.id
-                    ? 'bg-gray-800 text-gray-100'
-                    : 'text-gray-300 hover:bg-gray-800 hover:text-gray-100'
-                }`}
-              >
-                <span className="flex-1 text-left truncate">{conv.title}</span>
-                <button
-                  onClick={(e) => deleteConversation(conv.id, e)}
-                  className="opacity-0 group-hover:opacity-100 p-1 hover:bg-gray-700 rounded transition-opacity"
+                }
+              };
+
+              return (
+                <div
+                  key={conv.id}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={handleKeyPress}
+                  onClick={() => {
+                    setActiveConversationId(conv.id);
+                    setIsSidebarOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-2 px-3 py-2 text-sm rounded-lg transition-colors truncate group cursor-pointer ${
+                    activeConversationId === conv.id
+                      ? 'bg-gray-800 text-gray-100'
+                      : 'text-gray-300 hover:bg-gray-800 hover:text-gray-100'
+                  }`}
                 >
-                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </button>
-            ))
+                  <span className="flex-1 text-left truncate">{conv.title}</span>
+                  <button
+                    onClick={(e) => deleteConversation(conv.id, e)}
+                    className="opacity-0 group-hover:opacity-100 p-1 hover:bg-gray-700 rounded transition-opacity"
+                  >
+                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+              );
+            })
           )}
         </nav>
       </aside>
