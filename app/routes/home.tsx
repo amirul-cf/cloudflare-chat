@@ -1,5 +1,6 @@
 import type { Route } from "./+types/home";
 import { useState, useEffect, useRef } from "react";
+import ReactMarkdown from 'react-markdown';
 
 interface Message {
   id: string;
@@ -412,9 +413,17 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                         ? 'bg-orange-500 text-white ml-auto border-orange-500 shadow-lg shadow-orange-500/25'
                         : 'bg-zinc-900 text-zinc-100 border-zinc-700'
                     }`}>
-                      <p className="text-sm leading-relaxed whitespace-pre-wrap">
-                        {message.content}
-                      </p>
+                      {message.role === 'assistant' ? (
+                        <div className="prose prose-invert prose-sm max-w-none">
+                          <ReactMarkdown>
+                            {message.content}
+                          </ReactMarkdown>
+                        </div>
+                      ) : (
+                        <p className="text-sm leading-relaxed whitespace-pre-wrap">
+                          {message.content}
+                        </p>
+                      )}
                     </div>
                     <div className="flex items-center gap-2 mt-2 px-1">
                       <span className="text-xs text-zinc-500">
