@@ -78,7 +78,7 @@ const formatTimestamp = (): string => {
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "ChatGPT Clone" },
+    { title: "CloudflareChat" },
     { name: "description", content: "Professional AI Chat Interface" },
   ];
 }
@@ -287,7 +287,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   };
 
   return (
-    <div className="flex h-screen bg-white dark:bg-gray-900">
+    <div className="flex h-screen bg-black">
       {/* Mobile Sidebar Overlay */}
       {isSidebarOpen && (
         <div 
@@ -297,14 +297,14 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       )}
 
       {/* Sidebar */}
-      <aside className={`fixed md:relative h-full w-64 bg-gray-900 dark:bg-gray-950 border-r border-gray-700 transform transition-transform duration-200 z-50 ${
+      <aside className={`fixed md:relative h-full w-64 bg-zinc-950 border-r border-zinc-800 transform transition-transform duration-200 z-50 ${
         isSidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
       }`}>
         {/* New Chat Button */}
         <div className="p-4">
           <button 
             onClick={createNewConversation}
-            className="w-full flex items-center gap-3 px-3 py-3 text-sm text-gray-200 bg-gray-800 hover:bg-gray-700 rounded-lg transition-colors"
+            className="w-full flex items-center gap-3 px-3 py-3 text-sm text-zinc-200 bg-zinc-900 hover:bg-zinc-800 rounded-lg transition-colors border border-zinc-700 hover:border-orange-500/50"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -316,7 +316,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         {/* Conversation List */}
         <nav className="flex-1 px-2 space-y-1 overflow-y-auto">
           {conversations.length === 0 ? (
-            <div className="px-3 py-4 text-sm text-gray-500 text-center">
+            <div className="px-3 py-4 text-sm text-zinc-500 text-center">
               No conversations yet
             </div>
           ) : (
@@ -339,16 +339,16 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                     setActiveConversationId(conv.id);
                     setIsSidebarOpen(false);
                   }}
-                  className={`w-full flex items-center gap-2 px-3 py-2 text-sm rounded-lg transition-colors truncate group cursor-pointer ${
+                  className={`w-full flex items-center gap-2 px-3 py-2 text-sm rounded-lg transition-colors truncate group cursor-pointer border border-transparent ${
                     activeConversationId === conv.id
-                      ? 'bg-gray-800 text-gray-100'
-                      : 'text-gray-300 hover:bg-gray-800 hover:text-gray-100'
+                      ? 'bg-orange-500/20 text-orange-200 border-orange-500/30'
+                      : 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200 hover:border-orange-500/20'
                   }`}
                 >
                   <span className="flex-1 text-left truncate">{conv.title}</span>
                   <button
                     onClick={(e) => deleteConversation(conv.id, e)}
-                    className="opacity-0 group-hover:opacity-100 p-1 hover:bg-gray-700 rounded transition-opacity"
+                    className="opacity-0 group-hover:opacity-100 p-1 hover:bg-zinc-700 rounded transition-opacity text-zinc-400 hover:text-red-400"
                   >
                     <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -364,7 +364,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       {/* Mobile Menu Button */}
       <button 
         onClick={() => setIsSidebarOpen(true)}
-        className="md:hidden fixed top-4 left-4 z-30 p-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg"
+        className="md:hidden fixed top-4 left-4 z-30 p-2 text-zinc-400 hover:bg-zinc-800 hover:text-orange-400 rounded-lg border border-zinc-700"
       >
         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
@@ -378,15 +378,15 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <div className="max-w-3xl mx-auto px-4 py-8">
             {currentMessages.length === 0 ? (
               <div className="text-center py-12">
-                <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center">
+                <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-orange-500 to-orange-600 rounded-full flex items-center justify-center shadow-lg shadow-orange-500/25">
                   <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
                   </svg>
                 </div>
-                <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
+                <h2 className="text-xl font-semibold text-zinc-100 mb-2">
                   Start a new conversation
                 </h2>
-                <p className="text-gray-600 dark:text-gray-400">
+                <p className="text-zinc-400">
                   Type a message below to begin chatting
                 </p>
               </div>
@@ -399,7 +399,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                   }`}
                 >
                   {message.role === 'assistant' && (
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex-shrink-0 flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-r from-orange-500 to-orange-600 flex-shrink-0 flex items-center justify-center shadow-lg shadow-orange-500/25">
                       <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
                       </svg>
@@ -407,27 +407,27 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                   )}
                   
                   <div className="flex-1 max-w-2xl">
-                    <div className={`px-4 py-3 rounded-lg ${
+                    <div className={`px-4 py-3 rounded-lg border ${
                       message.role === 'user'
-                        ? 'bg-blue-500 text-white ml-auto'
-                        : 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100'
+                        ? 'bg-orange-500 text-white ml-auto border-orange-500 shadow-lg shadow-orange-500/25'
+                        : 'bg-zinc-900 text-zinc-100 border-zinc-700'
                     }`}>
                       <p className="text-sm leading-relaxed whitespace-pre-wrap">
                         {message.content}
                       </p>
                     </div>
                     <div className="flex items-center gap-2 mt-2 px-1">
-                      <span className="text-xs text-gray-500 dark:text-gray-400">
+                      <span className="text-xs text-zinc-500">
                         {message.timestamp}
                       </span>
                       {message.role === 'assistant' && (
                         <div className="flex items-center gap-1 ml-auto">
-                          <button className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                          <button className="p-1 text-zinc-500 hover:text-orange-400 transition-colors">
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
                             </svg>
                           </button>
-                          <button className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                          <button className="p-1 text-zinc-500 hover:text-orange-400 transition-colors">
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
                             </svg>
@@ -438,7 +438,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                   </div>
 
                   {message.role === 'user' && (
-                    <div className="w-8 h-8 rounded-full bg-gray-600 flex-shrink-0 flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-full bg-zinc-700 flex-shrink-0 flex items-center justify-center border border-zinc-600">
                       <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                       </svg>
@@ -451,7 +451,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </div>
 
         {/* Input Area */}
-        <div className="border-t border-gray-200 dark:border-gray-700 px-4 py-4">
+        <div className="border-t border-zinc-800 px-4 py-4 bg-zinc-950/50 backdrop-blur-sm">
           <div className="max-w-3xl mx-auto">
             <div className="flex items-end gap-3">
               <div className="flex-1 relative">
@@ -460,11 +460,11 @@ export default function Home({ loaderData }: Route.ComponentProps) {
                   value={inputMessage}
                   onChange={(e) => setInputMessage(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  className="w-full px-4 py-3 pr-12 text-gray-900 dark:text-gray-100 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-4 py-3 pr-12 text-zinc-100 bg-zinc-900 border border-zinc-700 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 placeholder-zinc-500"
                   placeholder="Send a message..."
                   rows={1}
                 />
-                <button className="absolute right-2 bottom-2 p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                <button className="absolute right-2 bottom-2 p-1 text-zinc-500 hover:text-orange-400 transition-colors">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
                   </svg>
@@ -473,15 +473,15 @@ export default function Home({ loaderData }: Route.ComponentProps) {
               <button 
                 onClick={sendMessage}
                 disabled={!inputMessage.trim()}
-                className="px-4 py-3 bg-blue-500 hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white rounded-lg transition-colors"
+                className="px-4 py-3 bg-orange-500 hover:bg-orange-600 disabled:bg-zinc-700 disabled:cursor-not-allowed text-white rounded-lg transition-all shadow-lg shadow-orange-500/25 hover:shadow-orange-500/40"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                 </svg>
               </button>
             </div>
-            <div className="mt-2 text-xs text-center text-gray-500 dark:text-gray-400">
-              ChatGPT can make mistakes. Consider checking important information.
+            <div className="mt-2 text-xs text-center text-zinc-500">
+              CloudflareChat can make mistakes. Consider checking important information.
             </div>
           </div>
         </div>
